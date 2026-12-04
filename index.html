@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>App học thuộc VSTEP 8.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f6f8f6; --surface:#ffffff; --surface2:#eef3ef; --ink:#15211c; --ink2:#43554c;
+        --line:#d8e0da; --accent:#0d6e5f; --accent-ink:#ffffff; --accent-soft:#dcefe9;
+        --amber:#b45309; --amber-soft:#fdf0dc; --red:#b3261e; --red-soft:#fbe7e4;
+        --green:#177245; --green-soft:#e2f2e7; --shadow:0 2px 10px rgba(21,33,28,.08);
+        --radius:14px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0f1512; --surface:#182019; --surface2:#1f2a22; --ink:#e8efe9; --ink2:#a9bcb0;
+          --line:#2c3a30; --accent:#2fbfa3; --accent-ink:#06231c; --accent-soft:#14352c;
+          --amber:#e8a54b; --amber-soft:#3a2c12; --red:#f08a80; --red-soft:#3d1d1a;
+          --green:#6fce97; --green-soft:#173325; --shadow:0 2px 10px rgba(0,0,0,.4);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+      button,[role="button"],select,input{font-family:inherit}
+      button{min-height:44px;cursor:pointer}
+      .wrap{max-width:860px;margin:0 auto;padding:0 16px 96px}
+      header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+      @media (max-width:719px){ header.top{position:static} }
+      .top-in{max-width:860px;margin:0 auto;padding:10px 16px 0}
+      .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+      .brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.01em}
+      .brand .tag{font-size:12.5px;color:var(--ink2);font-weight:600;background:var(--accent-soft);color:var(--accent);
+        padding:2px 9px;border-radius:999px}
+      @media (prefers-color-scheme: dark){.brand .tag{color:var(--accent)}}
+      nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0 12px}
+      .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+        border-radius:999px;padding:9px 16px;font-size:15px;font-weight:600;min-height:44px}
+      .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      main{padding-top:18px}
+      section.view{display:none}
+      section.view.active{display:block}
+      h2.sec{font-size:22px;margin:4px 0 6px;font-weight:800}
+      p.lede{color:var(--ink2);margin:0 0 16px;font-size:15px}
+      /* dashboard */
+      .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+      @media(min-width:640px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+      .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+      .stat .num{font-size:30px;font-weight:800;line-height:1.1}
+      .stat .lbl{font-size:13px;color:var(--ink2);font-weight:600;margin-top:2px}
+      .bar{height:8px;background:var(--surface2);border-radius:99px;margin-top:10px;overflow:hidden}
+      .bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+      .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+      .panel h3{margin:0 0 8px;font-size:17px}
+      .panel p{margin:0 0 8px}
+      .panel p:last-child{margin-bottom:0}
+      .weak{border-left:5px solid var(--amber)}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+        border:1px solid var(--line);background:var(--surface);color:var(--ink);
+        padding:10px 18px;font-size:15.5px;font-weight:700;min-height:48px;text-decoration:none}
+      .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      .btn.ghost{background:transparent}
+      .btn:disabled{opacity:.45;cursor:default}
+      .btn.on{background:var(--amber);border-color:var(--amber);color:#fff}
+      .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .row.between{justify-content:space-between}
+      .muted{color:var(--ink2);font-size:14px}
+      /* chips */
+      .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+      .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;
+        font-size:14px;font-weight:600;min-height:40px}
+      .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+      /* flashcard */
+      .fc-stage{perspective:1200px;margin-bottom:14px}
+      .fc{position:relative;width:100%;min-height:340px;transform-style:preserve-3d;transition:transform .45s;cursor:pointer}
+      .fc.flipped{transform:rotateY(180deg)}
+      .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+        background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+        padding:22px;display:flex;flex-direction:column;overflow:auto}
+      .fc-back{transform:rotateY(180deg)}
+      .fc-cat{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+        background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px;margin-bottom:14px}
+      .fc-title{font-size:21px;font-weight:800;line-height:1.35;margin:0 0 10px}
+      .fc-hint{color:var(--ink2);font-size:15.5px;margin:0}
+      .fc-tap{margin-top:auto;padding-top:16px;color:var(--accent);font-weight:700;font-size:14px}
+      .fc-en{font-family:"Source Serif 4",Georgia,serif;font-size:20px;line-height:1.5;margin:0 0 14px}
+      .fc-note{color:var(--ink2);font-size:15px;border-top:1px dashed var(--line);padding-top:12px;margin-top:auto}
+      .fc-note b{color:var(--ink)}
+      .fc-status{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+      .fc-status.known{background:var(--green-soft);color:var(--green)}
+      .fc-status.unknown{background:var(--red-soft);color:var(--red)}
+      .mark-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+      .btn.no{background:var(--red-soft);border-color:transparent;color:var(--red)}
+      .btn.yes{background:var(--green-soft);border-color:transparent;color:var(--green)}
+      @media (prefers-color-scheme: dark){.btn.no,.btn.yes{color:var(--ink)} .btn.no{background:var(--red-soft)} .btn.yes{background:var(--green-soft)}}
+      /* exercises */
+      .q-count{font-weight:700;color:var(--ink2);font-size:14px;margin-bottom:8px}
+      .q-scenario{font-size:16.5px;margin:0 0 6px}
+      .q-scenario .de{font-weight:700}
+      .q-sentence{font-family:"Source Serif 4",Georgia,serif;font-size:20px;line-height:1.6;margin:6px 0 16px}
+      .q-sentence .blank{display:inline-block;min-width:110px;border-bottom:3px solid var(--accent);text-align:center;color:var(--accent);font-weight:600;padding:0 6px}
+      .opts{display:grid;gap:10px;margin-bottom:12px}
+      .opt{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;
+        padding:13px 15px;font-size:16.5px;line-height:1.5;min-height:52px;width:100%}
+      .opt.serif{font-family:"Source Serif 4",Georgia,serif;font-size:17.5px}
+      .opt:hover{border-color:var(--accent)}
+      .opt.correct{border-color:var(--green);background:var(--green-soft)}
+      .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+      .opt:disabled{cursor:default;color:var(--ink)}
+      input.typein{width:100%;font-size:18px;padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;
+        background:var(--surface);color:var(--ink);min-height:52px;margin-bottom:12px}
+      input.typein:focus{outline:2px solid var(--accent);outline-offset:1px}
+      .feedback{border-radius:12px;padding:13px 15px;font-size:15.5px;margin-bottom:12px;display:none}
+      .feedback.show{display:block}
+      .feedback.ok{background:var(--green-soft)}
+      .feedback.bad{background:var(--red-soft)}
+      .feedback .ans{font-family:"Source Serif 4",Georgia,serif;font-size:17.5px}
+      /* speaking */
+      .timer-big{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.05;margin:8px 0 2px}
+      .timer-phase{text-align:center;font-weight:700;color:var(--accent);font-size:16px;min-height:24px}
+      .timer-big.done{color:var(--red)}
+      .prompt-q{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.55;margin:0 0 8px}
+      .prompt-q li{margin-bottom:6px}
+      .seg{display:flex;gap:8px;margin-bottom:14px}
+      .seg button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-weight:700;font-size:15px;padding:10px 6px}
+      .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+      .empty{padding:26px 16px;text-align:center;color:var(--ink2)}
+      footer.note{margin-top:26px;color:var(--ink2);font-size:13.5px;text-align:center}
+      @media (prefers-reduced-motion: reduce){.fc{transition:none} html{scroll-behavior:auto}}
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-in">
+        <div class="brand">
+          <h1>Học thuộc VSTEP 8.0</h1>
+          <span class="tag">Bậc 5 / C1</span>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="Chế độ học">
+          <button class="tab" role="tab" data-view="dash" aria-selected="true">Tổng quan</button>
+          <button class="tab" role="tab" data-view="cards" aria-selected="false">Thẻ ghi nhớ</button>
+          <button class="tab" role="tab" data-view="cloze" aria-selected="false">Điền chỗ trống</button>
+          <button class="tab" role="tab" data-view="quiz" aria-selected="false">Trắc nghiệm</button>
+          <button class="tab" role="tab" data-view="speak" aria-selected="false">Luyện nói</button>
+        </nav>
+      </div>
+    </header>
+    <div class="wrap">
+      <main>
+        <!-- ============ TỔNG QUAN ============ -->
+        <section class="view active" id="view-dash">
+          <h2 class="sec">Tiến độ trong phiên này</h2>
+          <p class="lede">Tiến độ tính trong lúc bạn đang mở app. Khung chỉ chiếm khoảng 30–40% điểm 8.0 — phần còn lại là ý riêng và độ chính xác khi bạn tự điền, nên hãy luyện điền đề mới sau khi thuộc khung.</p>
+          <div class="stat-grid">
+            <div class="stat"><div class="num" id="st-cards">0/43</div><div class="lbl">Thẻ đã thuộc</div><div class="bar"><i id="bar-cards" style="width:0%"></i></div></div>
+            <div class="stat"><div class="num" id="st-cloze">–</div><div class="lbl">Điền chỗ trống (đúng lần đầu)</div><div class="bar"><i id="bar-cloze" style="width:0%"></i></div></div>
+            <div class="stat"><div class="num" id="st-quiz">–</div><div class="lbl">Trắc nghiệm (đúng lần đầu)</div><div class="bar"><i id="bar-quiz" style="width:0%"></i></div></div>
+            <div class="stat"><div class="num" id="st-speak">0/9</div><div class="lbl">Đề nói đã luyện hết giờ</div><div class="bar"><i id="bar-speak" style="width:0%"></i></div></div>
+          </div>
+          <div class="panel weak" id="weak-panel">
+            <h3>Phần cần ôn nhất</h3>
+            <p id="weak-text">Bạn chưa học phần nào trong phiên này. Hãy bắt đầu bằng Thẻ ghi nhớ, rồi kiểm tra bằng Điền chỗ trống và Trắc nghiệm.</p>
+          </div>
+          <div class="panel">
+            <h3>Chế độ ôn tập trung</h3>
+            <p>Bật chế độ này để chỉ ôn những thẻ bạn chưa thuộc và những câu đã làm sai — phần yếu nhất của bạn, không ôn lan man.</p>
+            <div class="row">
+              <button class="btn" id="focus-toggle" aria-pressed="false">Ôn tập trung: Đang tắt</button>
+              <span class="muted" id="focus-count"></span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Lộ trình 1 buổi học (60–90 phút)</h3>
+            <p><b>1.</b> Học thẻ ghi nhớ theo từng kỹ năng, đánh dấu đã thuộc / chưa thuộc trung thực.<br />
+            <b>2.</b> Làm Điền chỗ trống để kiểm tra có nhớ đúng cụm C1 không.<br />
+            <b>3.</b> Làm Trắc nghiệm để phân biệt câu mức C1 với câu mức B1 của khung cũ.<br />
+            <b>4.</b> Luyện nói bấm giờ đủ 3 Part, thu âm nghe lại.<br />
+            <b>5.</b> Bật Ôn tập trung, xử lý nốt phần chưa thuộc trước khi kết thúc buổi.</p>
+            <div class="row">
+              <button class="btn primary" data-goto="cards">Bắt đầu học thẻ</button>
+              <button class="btn" data-goto="speak">Luyện nói bấm giờ</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ FLASHCARD ============ -->
+        <section class="view" id="view-cards">
+          <h2 class="sec">Thẻ ghi nhớ</h2>
+          <p class="lede">Chạm vào thẻ để lật xem câu khung tiếng Anh mức C1 và ghi chú. Học cách dùng, đừng chép nguyên văn vào mọi bài.</p>
+          <div class="chips" id="fc-chips"></div>
+          <div class="row between" style="margin-bottom:10px">
+            <span class="q-count" id="fc-counter">Thẻ 1 / 43</span>
+            <span id="fc-status-slot"></span>
+          </div>
+          <div class="fc-stage">
+            <div class="fc" id="fc" role="button" tabindex="0" aria-label="Thẻ ghi nhớ, chạm để lật">
+              <div class="fc-face fc-front">
+                <span class="fc-cat" id="fc-cat-f"></span>
+                <p class="fc-title" id="fc-title"></p>
+                <p class="fc-hint" id="fc-hint"></p>
+                <div class="fc-tap">Chạm để lật thẻ →</div>
+              </div>
+              <div class="fc-face fc-back">
+                <span class="fc-cat" id="fc-cat-b"></span>
+                <p class="fc-en" id="fc-en"></p>
+                <div class="fc-note" id="fc-note"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mark-btns">
+            <button class="btn no" id="fc-unknown">✕ Chưa thuộc</button>
+            <button class="btn yes" id="fc-known">✓ Đã thuộc</button>
+          </div>
+          <div class="row">
+            <button class="btn" id="fc-prev">← Thẻ trước</button>
+            <button class="btn" id="fc-next">Thẻ sau →</button>
+            <button class="btn" id="fc-shuffle">Xáo trộn thẻ</button>
+          </div>
+        </section>
+
+        <!-- ============ CLOZE ============ -->
+        <section class="view" id="view-cloze">
+          <h2 class="sec">Điền chỗ trống</h2>
+          <p class="lede">Các cụm quan trọng trong câu khung C1 bị đục lỗ. Chọn đáp án hoặc tự gõ — hệ thống chấm ngay và hiện đáp án đúng.</p>
+          <div class="panel" id="cloze-panel">
+            <div class="q-count" id="cloze-count"></div>
+            <p class="q-scenario" id="cloze-cat"></p>
+            <p class="q-sentence" id="cloze-sentence"></p>
+            <div class="opts" id="cloze-opts"></div>
+            <div id="cloze-typein-wrap" style="display:none">
+              <input class="typein" id="cloze-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ / cụm còn thiếu…" />
+            </div>
+            <div class="feedback" id="cloze-feedback"></div>
+            <div class="row">
+              <button class="btn primary" id="cloze-check">Kiểm tra</button>
+              <button class="btn" id="cloze-next" style="display:none">Câu tiếp theo →</button>
+              <button class="btn ghost" id="cloze-restart">Làm lại từ đầu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ QUIZ ============ -->
+        <section class="view" id="view-quiz">
+          <h2 class="sec">Trắc nghiệm dạng đề</h2>
+          <p class="lede">Cho tình huống và dạng đề thật — hãy chọn thesis / câu mở / cách xử lý đúng mức C1, tránh các đáp án mức B1 kiểu khung cũ.</p>
+          <div class="panel" id="quiz-panel">
+            <div class="q-count" id="quiz-count"></div>
+            <p class="q-scenario" id="quiz-scenario"></p>
+            <div class="opts" id="quiz-opts" style="margin-top:12px"></div>
+            <div class="feedback" id="quiz-feedback"></div>
+            <div class="row">
+              <button class="btn" id="quiz-next" style="display:none">Câu tiếp theo →</button>
+              <button class="btn ghost" id="quiz-restart">Làm lại từ đầu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SPEAKING ============ -->
+        <section class="view" id="view-speak">
+          <h2 class="sec">Luyện nói bấm giờ</h2>
+          <p class="lede">Thời lượng theo thi thật: Part 1 khoảng 3 phút, Part 2 khoảng 4 phút (gồm 1 phút chuẩn bị), Part 3 khoảng 5 phút. Nói thành cụm ý 4–6 câu, ngắt nghỉ ở cuối ý — trôi chảy mức 8.0 không phải nói nhanh.</p>
+          <div class="seg" id="speak-parts">
+            <button data-part="1" aria-pressed="true">Part 1 · ARE</button>
+            <button data-part="2" aria-pressed="false">Part 2 · Chọn &amp; loại</button>
+            <button data-part="3" aria-pressed="false">Part 3 · PEEL</button>
+          </div>
+          <div class="panel">
+            <div class="row between">
+              <span class="q-count" id="speak-count" style="margin:0"></span>
+              <span class="fc-status known" id="speak-done-tag" style="display:none">Đã luyện xong</span>
+            </div>
+            <h3 id="speak-title" style="margin:8px 0 6px"></h3>
+            <div id="speak-body"></div>
+            <div class="timer-phase" id="timer-phase"></div>
+            <div class="timer-big" id="timer-big">03:00</div>
+            <div class="row" style="justify-content:center">
+              <button class="btn primary" id="timer-start">Bắt đầu</button>
+              <button class="btn" id="timer-pause" disabled>Tạm dừng</button>
+              <button class="btn" id="timer-reset">Đặt lại</button>
+            </div>
+            <div class="row" style="justify-content:center;margin-top:10px">
+              <button class="btn" id="speak-prev">← Đề trước</button>
+              <button class="btn" id="speak-next">Đề tiếp theo →</button>
+            </div>
+            <p class="muted" id="speak-tip" style="margin-top:14px"></p>
+          </div>
+        </section>
+
+        <footer class="note">Nội dung trích từ tài liệu “Khung VSTEP 8.0 (Bậc 5 / C1)”. Phần trong [ngoặc vuông] là chỗ bạn phải tự điền ý theo đề — đó mới là phần quyết định điểm.</footer>
+      </main>
+    </div>
+    <script>
+    /* ================= DỮ LIỆU — trích từ Khung VSTEP 8.0 (Bậc 5/C1) ================= */
+    var CATS = ["Viết Task 1","Viết Task 2","Nói Part 1","Nói Part 2","Nói Part 3","Collocation"];
+
+    var CARDS = [
+      /* ---- Viết Task 1 ---- */
+      {c:0,t:"Mở thư thân mật",h:"Thư cho bạn bè / người thân. Tránh mở đầu máy móc kiểu “It has been a long time since I last heard from you” cho mọi đề.",e:"Dear [name], It was lovely to hear from you, and I was particularly interested to learn that [one detail from their letter]. Things have been rather hectic at my end, but I am writing now to fill you in on [main topic].",n:"<b>Điểm C1:</b> nhắc lại 1 chi tiết trong thư của họ cho thấy bạn đọc kỹ đề; phrasal verb tự nhiên: <i>fill you in on, hectic at my end</i>."},
+      {c:0,t:"Kết thư thân mật",h:"Kết thư cho bạn bè: cần một lý do tự nhiên để dừng bút và một câu hẹn hồi âm.",e:"Anyway, I had better wrap this up, as [natural reason — e.g. I have an early start tomorrow]. Do write back when you get the chance — I would love to hear how [their news] goes. Give my regards to [their relative]. Love, / Best wishes, [short name]",n:"<b>Lưu ý:</b> câu cảm thán nhẹ tối đa 1 câu trong toàn thư; không dùng slang. <i>Wrap this up, get the chance</i> là phrasal verb đúng register thân mật."},
+      {c:0,t:"Mở ý trong thân bài — công thức 3 câu",h:"Công thức dùng chung cho cả 4 dạng thư Task 1: mỗi ý 3 câu — trả lời thẳng, mở rộng, ví dụ/hệ quả.",e:"With regard to [point 1], [direct answer]. This is largely because [reason / background]. For instance, [specific example or consequence].",n:"<b>Ba mẫu mở ý luân phiên</b> (không lặp With regard to 3 lần): As for… / Turning to… / As far as … is concerned… / Another point worth mentioning is… / Finally, regarding…"},
+      {c:0,t:"Mở thư trang trọng — cung cấp thông tin",h:"Viết cho nhà báo, giáo viên, ban tổ chức khi họ xin thông tin.",e:"Dear [Mr/Ms + surname, or Sir or Madam], Thank you for your enquiry of [date / occasion]. I am writing in response to your request for information about [topic — paraphrased], and I am pleased to provide the details below.",n:"<b>Nguyên tắc:</b> paraphrase chủ đề của đề, không chép nguyên văn. Đây là dạng thư trang trọng nên tránh mọi phrasal verb thân mật."},
+      {c:0,t:"Kết thư trang trọng + bẫy register",h:"Câu chào và câu kết phải khớp nhau — trộn hai kiểu là lỗi register bị trừ thẳng ở mức C1.",e:"I trust that the above information proves useful. Should you require any clarification, please do not hesitate to contact me. I look forward to your reply. Yours faithfully, [full name]",n:"<b>Bẫy kinh điển:</b> mở bằng <i>Dear Sir or Madam</i> → kết <i>Yours faithfully</i>; mở bằng tên cụ thể → kết <i>Yours sincerely</i>. Đảo ngữ nhẹ <i>Should you require…</i> thay cho If you need… — dùng tối đa 1 lần/bài."},
+      {c:0,t:"Mở thư phàn nàn / yêu cầu",h:"Nêu thẳng việc phàn nàn ngay câu đầu, giọng kiên quyết nhưng lịch sự (firm but polite).",e:"Dear Sir or Madam, I am writing to express my dissatisfaction with [product / service + date of purchase], which fell considerably short of what was advertised.",n:"<b>Cụm đi kèm:</b> to my disappointment… / contrary to what was promised… / I was left with no alternative but to… Tuyệt đối không mở đầu bằng “I am very angry, you must…”."},
+      {c:0,t:"Câu yêu cầu trong thư phàn nàn",h:"Ý thứ 3 của thư phàn nàn: yêu cầu giải quyết phải rõ ràng và có thời hạn mềm.",e:"I would therefore be grateful if you could [refund the full amount / replace the item / rearrange the booking] at your earliest convenience.",n:"<b>Kết thư:</b> I hope this matter can be resolved promptly, and I look forward to hearing from you within the next few days. Yours faithfully,…"},
+      {c:0,t:"Mở thư xin việc / đăng ký",h:"Dùng mệnh đề phân từ để nhét kinh nghiệm vào ngay câu mở — một cấu trúc nâng cao ngay từ đầu thư.",e:"Dear [name / Sir or Madam], I am writing to apply for [position / course], which I saw advertised [where]. Having [relevant experience / qualification — participle clause], I believe I would be a suitable candidate.",n:"<b>Kết thư:</b> I would welcome the opportunity to discuss my application in person, and I am available for interview at any time that suits you."},
+      {c:0,t:"Thư cảm ơn trang trọng",h:"Có điều kiện hỗn hợp nhẹ — cấu trúc rất được điểm ở mức C1.",e:"I am writing to express my sincere gratitude for [specific help]. Without your support, [the good outcome] would hardly have been possible.",n:"<b>Biến thể xin lỗi:</b> Please accept my apologies for [incident]. This was due to [honest, brief reason], and I fully understand the inconvenience this may have caused. To make amends, I would like to [remedy]."},
+      {c:0,t:"Nâng register: thay cụm B1 bằng C1",h:"Bảng thay thế dùng cho mọi thư trang trọng — học thuộc cả cột bên phải và luân phiên.",e:"I want to tell you about… → I am writing to inform you of… / I would like to draw your attention to… • Please tell me… → I would be grateful if you could… / Could you possibly confirm whether…? • Thank you very much → I am deeply grateful for… / Your support is greatly appreciated. • as soon as possible → at your earliest convenience",n:"<b>Checklist trước khi nộp:</b> chào–kết có khớp nhau không? Có lẫn phrasal verb thân mật vào thư trang trọng không? Đủ 3 ý × 3 câu chưa? Có ít nhất 2 cấu trúc nâng cao chưa?"},
+
+      /* ---- Viết Task 2 ---- */
+      {c:1,t:"Mở bài cách 1 — Danh từ hóa",h:"Một trong 3 cách mở bài không chép đề. Đổi động từ của đề thành cụm danh từ.",e:"The rapid expansion of [topic — nominalised] has prompted considerable debate in recent years.",n:"<b>Ví dụ:</b> people use cars more → The growing reliance on private vehicles… Danh từ hóa dùng tốt nhất ở mở bài và topic sentence."},
+      {c:1,t:"Mở bài cách 2 — Bối cảnh + whether",h:"Đặt vấn đề trong một bối cảnh đang thay đổi, rồi biến câu hỏi của đề thành mệnh đề whether.",e:"As [changing context], questions have been raised as to whether [the issue — rewritten with whether].",n:"<b>Thao tác paraphrase:</b> Is X good? → whether X is beneficial remains contested. Đây là 1 trong 3 thao tác paraphrase nhanh trong phòng thi."},
+      {c:1,t:"Mở bài cách 3 + Thesis linh hoạt",h:"Trình bày hai phía bằng hedging, rồi nêu thesis có nhượng bộ ngắn — không ép một lập trường cho mọi đề.",e:"It is often argued that [view A], whereas others maintain that [view B]. In my view, while [short concession], [main stance], largely because [core reason].",n:"<b>Quy tắc vàng:</b> đọc đề trong 2 phút đầu, tự hỏi “phía nào có lý hơn với đề này?” rồi mới chọn khung. Thesis là 1 câu, nêu rõ lập trường và phạm vi."},
+      {c:1,t:"Dạng A (Advantages/Disadvantages) — Thân 1",h:"Viết mặt được hỏi trước. Có cơ chế giải thích và ví dụ cụ thể — bộ ba làm nên điểm lập luận.",e:"On the one hand, the most obvious drawback of [topic] is that [drawback 1]. This is because [mechanism]. A case in point is [specific example]. A further concern is that [drawback 2], which can [consequence].",n:"<b>Lưu ý:</b> ví dụ phải có đối tượng / nơi chốn cụ thể. “For example, many people like it” là ví dụ chung chung — dấu hiệu bài 6.0."},
+      {c:1,t:"Dạng A — Thân 2 + nhượng bộ trong đoạn",h:"Mặt còn lại phải có so sánh trực tiếp với thân 1, và có một câu nhượng bộ + gỡ lại ngay trong đoạn.",e:"On the other hand, the benefits should not be underestimated. Chief among them is [benefit 1 — nominalisation], in that [explanation]. Moreover, [benefit 2]. Admittedly, [limitation of the benefit]; even so, [why it still matters].",n:"<b>Cấu trúc đoạn C1 (PEEL mở rộng):</b> Topic sentence → Explanation → Example → Concession → Rebuttal/Link. Mỗi đoạn thân bài ít nhất 1 câu nhượng bộ hoặc giới hạn."},
+      {c:1,t:"Dạng A — Kết bài viết lại bằng từ mới",h:"Kết bài không lặp nguyên văn thesis: tóm lại bằng từ khác và gắn điều kiện.",e:"On balance, although [drawbacks — reworded], I would argue that [comparative conclusion — reworded], provided that [attached condition].",n:"<b>Lỗi kẹt 6.0:</b> mở bài và kết bài giống hệt nhau ở mọi đề, chỉ thay tên chủ đề. Hãy viết kết bài sau cùng, nhìn lại thesis rồi viết lại bằng từ khác."},
+      {c:1,t:"Dạng B (Discussion + Opinion) — Mở bài",h:"Phải nêu được cả hai quan điểm và lập trường của mình ngay từ mở bài.",e:"Opinions differ sharply on [issue]. While some contend that [view A], others maintain that [view B]. This essay will examine both perspectives before explaining why I tend to favour [A / B / a middle position].",n:"<b>Lỗi trừ điểm:</b> chỉ bàn hai phía mà quên ý kiến cá nhân, hoặc dồn hết ý kiến vào thân 1 khiến thân 2 rỗng. Giữ lập trường ở mở bài và kết bài, thân bài dành cho lập luận."},
+      {c:1,t:"Dạng B — Thân 2: phản biện nhẹ",h:"Sau khi viết công bằng phía ít đồng ý ở thân 1, thân 2 chỉ ra điểm phía đó bỏ qua.",e:"Nevertheless, I find the opposing argument more convincing. The principal reason is that [your reason]. The weakness in the first view is that it overlooks [what it fails to consider].",n:"<b>Thân 1 viết công bằng trước:</b> Those who support [A] argue that… There is some justification for this view, in that [their valid point]. Viết công bằng mới phản biện thuyết phục."},
+      {c:1,t:"Dạng C (Agree/Disagree) — Thân 1: phần bạn chấp nhận",h:"Dạng bản cũ không có. Đồng ý một phần: thân 1 thừa nhận phần đúng của mệnh đề.",e:"There is no denying that [the valid point]. Were it not for [factor], [consequence].",n:"<b>Giới hạn an toàn:</b> đảo ngữ điều kiện <i>Were it not for…</i> dùng tối đa 1 lần trong bài. Dùng quá mức thành khoe cấu trúc và dễ sai."},
+      {c:1,t:"Dạng C — Thân 2: phản biện cực đoan",h:"Phản biện bằng cách chỉ ra mệnh đề bị kéo tới cực đoan, rồi đưa góc nhìn thực tế.",e:"However, to claim that [the claim pushed to an extreme] would be an overstatement. In reality, [counter-evidence / the more balanced picture].",n:"<b>Kết bài dạng C:</b> To sum up, I agree with the statement only to a limited extent: [restate the boundary of your agreement]."},
+      {c:1,t:"Dạng D (Causes & Solutions) — Mở bài + Thân 1",h:"Nguyên nhân viết bằng cơ chế nối tiếp nhau — tuyệt đối không dùng On the one hand / On the other hand cho nguyên nhân/giải pháp.",e:"[Problem] has become an increasingly pressing concern in [scope]. This essay will outline the principal causes of this trend and propose measures that could plausibly address them. — Several interrelated factors lie behind this problem. The root cause is arguably [cause 1], in that [mechanism]. Compounding the problem is [cause 2], which [consequence].",n:"<b>Điểm C1:</b> đảo ngữ nhẹ <i>Compounding the problem is…</i> và hedging <i>is arguably</i>."},
+      {c:1,t:"Dạng D — Thân 2 + Kết bài: giải pháp khớp 1–1",h:"Mỗi giải pháp phải trả lời đúng một nguyên nhân đã nêu ở thân 1.",e:"Turning to possible remedies, the most feasible response to [cause 1] would be for [actor] to [solution 1]. If such a measure were implemented, [expected result — conditional type 2]. Equally important is [solution 2 matching cause 2]. — In conclusion, unless the underlying causes are tackled, [problem] is likely to persist; with coordinated action, however, meaningful progress is within reach.",n:"<b>Dấu hiệu bài 6.0:</b> giải pháp chung chung kiểu “government should raise awareness” cho mọi đề."},
+      {c:1,t:"Câu phức: điều kiện hỗn hợp",h:"Quá khứ giả định + kết quả ở hiện tại. Mỗi bài chỉ cần 1 câu loại này.",e:"If the city had invested earlier, residents would not be facing this congestion today.",n:"<b>Cảnh báo:</b> câu phức chỉ nâng điểm khi đúng. Một câu điều kiện hỗn hợp sai cặp (had + would) bị trừ nặng hơn một câu đơn đúng. Luyện viết riêng mỗi kiểu 10 câu và được sửa trước khi đưa vào bài bấm giờ."},
+      {c:1,t:"Câu phức: mệnh đề danh từ + hedging",h:"Hai kiểu câu rất hợp cho thesis và cho giọng học thuật thận trọng — dấu hiệu C1.",e:"What matters most is not access itself, but how it is used. / Whether this succeeds depends on [condition]. — The evidence suggests rather than proves that [claim]. / It is often argued that… / This tends to…",n:"<b>Ngân hàng câu phức:</b> mỗi bài Task 2 chọn 5–6 câu nâng cao rải đều (quan hệ rút gọn, đảo ngữ nhẹ, bị động, danh từ hóa, so sánh kép…), không dồn hết vào mở bài."},
+
+      /* ---- Nói Part 1 ---- */
+      {c:2,t:"Công thức ARE mở rộng",h:"Trả lời 4–5 câu / câu hỏi, khoảng 30–40 giây. Thay cho công thức một khuôn “I really like it because…” của bản cũ.",e:"A — Answer: answer directly, paraphrasing the question's keywords. R — Reason: The main reason is that… / This is largely down to… E — Example: For instance, last month I… E — Extension: Compared with a few years ago, I now tend to… / That is why I would say…",n:"<b>Lưu ý:</b> ví dụ phải có chi tiết thật — thời gian / địa điểm / con số nhỏ. Không nói “Now, let's move on to the second topic” — giám khảo mới là người chuyển chủ đề."},
+      {c:2,t:"Part 1 — Câu hỏi tần suất (How often…?)",h:"Bẫy của bản cũ: trả lời câu tần suất bằng “I really like it because…”. Phải trả lời bằng tần suất thật kèm điều kiện.",e:"It depends, but on weekdays I usually [activity + frequency], whereas at weekends [different pattern].",n:"<b>Cấu trúc:</b> tần suất thật + điều kiện (ngày thường / cuối tuần, mùa, lịch học) + 1 ví dụ nhỏ. Dùng whereas để nối hai vế đối lập trong cùng câu."},
+      {c:2,t:"Part 1 — Câu hỏi quá khứ (Did you… as a child?)",h:"Dùng used to / would và đối chiếu với hiện tại — giám khảo nghe thấy ngay range thì quá khứ.",e:"As a child, I used to [past habit], which is quite different from now, when [present habit].",n:"<b>Mở rộng:</b> thêm lý do thay đổi ở câu cuối: …mainly because [reason — e.g. my schedule has become far more demanding]."},
+      {c:2,t:"Part 1 — Câu hỏi Yes/No (Do you think…?)",h:"Không trả lời cụt 1 câu. Yes/No phải đi kèm hedging và điều kiện.",e:"To a certain extent, yes. While [concession], I still think [main view], because [reason].",n:"<b>Biến thể:</b> Yes, provided that… / Not necessarily; it depends on… — trả lời có điều kiện là dấu hiệu tư duy C1."},
+
+      /* ---- Nói Part 2 ---- */
+      {c:3,t:"Part 2 — Mở và chọn phương án",h:"Nêu việc cần quyết, liệt kê 3 phương án, chọn 1 và đưa tiêu chí đầu tiên.",e:"We need to decide on [the decision — paraphrased]. Of the three options — [A, B and C] — I would opt for [A]. My first consideration is [criterion 1: cost / time / suitability]: [deep reason + example]. Equally important, [A] [reason 2].",n:"<b>Điểm C1</b> nằm ở hệ tiêu chí nhất quán dùng cho cả 3 phương án, không phải ở tính từ cảm tính."},
+      {c:3,t:"Part 2 — Loại B và C có nhượng bộ",h:"Phương án bị loại vẫn phải được thừa nhận điểm tốt trước — đây là chỗ bản cũ thiếu hẳn.",e:"Admittedly, [B] has the advantage of [B's strength]; nevertheless, [why B loses on the same criterion]. As for [C], it is the least suitable because [reason on a third criterion].",n:"<b>Tránh:</b> chê B và C bằng tính từ cảm tính kiểu boring, noisy. Mọi so sánh phải quay về cùng hệ tiêu chí: chi phí / thời gian / mức phù hợp."},
+      {c:3,t:"Part 2 — Kết luận chọn lựa",h:"Chốt bằng cách nối phương án đã chọn với nhu cầu của đối tượng trong tình huống.",e:"Taking everything into account, [A] best meets the needs of [the people in the situation].",n:"<b>Toàn bài Part 2:</b> chọn (tiêu chí 1 + 2) → nhượng bộ và loại B → loại C → chốt. Thiếu bước loại 2 phương án là mất điểm hoàn thành yêu cầu."},
+
+      /* ---- Nói Part 3 ---- */
+      {c:4,t:"Part 3 — Câu mở theo sơ đồ",h:"Không đọc lại đề nguyên văn: paraphrase chủ đề và báo trước cấu trúc bài nói.",e:"The diagram centres on [topic — paraphrased], which can be examined from three main angles, together with a point of my own.",n:"<b>Bố cục:</b> 1 chủ đề trung tâm + 3 ý nhánh theo PEEL (mỗi nhánh 5–6 câu, 45–60 giây) + 1 ô “your own ideas” bắt buộc phải xử lý."},
+      {c:4,t:"Part 3 — Một nhánh PEEL hoàn chỉnh",h:"Point – Explain – Example – Link, kèm một câu giới hạn trong mỗi nhánh. Thay cho khuôn is / helps / brings của bản cũ.",e:"Firstly, [branch — nominalised]. This matters because [explanation 1]. In practical terms, [explanation 2 / mechanism]. Take [specific example], for example: [example]. That said, [short limitation]. Overall, then, [link back to the topic].",n:"<b>Nhánh 2, 3</b> đổi từ nối: Secondly… / Moving on to… và giữ nguyên nhịp PEEL. Câu giới hạn <i>That said,…</i> là nhượng bộ — dấu hiệu C1."},
+      {c:4,t:"Part 3 — Ý riêng + câu kết",h:"Ô “your own ideas” là phần nhiều thí sinh bỏ quên và mất điểm hoàn thành yêu cầu.",e:"Beyond the points on the diagram, I would add that [own idea], which is often overlooked because [reason]. — So, in short, [topic] is significant not for a single reason, but because these factors reinforce one another.",n:"<b>Câu hỏi phụ cuối Part 3:</b> trả lời 3–4 câu theo ARE rút gọn, có hedging: I would say that… / broadly speaking… Yes/No thì thêm điều kiện: Yes, provided that…"},
+      {c:4,t:"Phao cứu sinh khi bí ý",h:"Bí ý thì nói chậm lại, không im lặng. Bốn cách xoay ý đều được chấm tích cực, kể cả tự sửa.",e:"1) Đổi góc nhìn: Looking at it from a different angle… / From the perspective of families / employers… 2) Về ví dụ địa phương: In my own city, for instance… 3) Điều kiện & giới hạn: This is particularly true when…; by contrast, when…, the picture is rather different. 4) Tự sửa: What I mean is… / Or, to put it another way…",n:"<b>Nguyên tắc:</b> ngập ngừng để tìm ý nâng cao còn tốt hơn nói nhanh toàn câu đơn. Trôi chảy 8.0 là nói thành cụm ý và ngắt nghỉ đúng chỗ."},
+
+      /* ---- Collocation ---- */
+      {c:5,t:"Collocation — Giáo dục",h:"Học 4 cụm lợi + 4 cụm hại mỗi chủ đề; mỗi bài chỉ chọn tối đa 3–4 cụm, nhồi cả 8 sẽ lộ học thuộc.",e:"Lợi: foster independent learning • tailor instruction to individual needs • bridge the gap between theory and practice • cultivate critical thinking — Hại: place excessive emphasis on exam results • widen the attainment gap • be reduced to rote learning • lack hands-on experience",n:"<b>Cách dùng:</b> gắn chủ thể + điều kiện: Online platforms can foster independent learning, provided that learners are given clear guidance at the outset."},
+      {c:5,t:"Collocation — Công nghệ",h:"Chủ đề ra thi rất thường xuyên — cả hai chiều đều cần.",e:"Lợi: streamline everyday tasks • gain instant access to information • automate repetitive work • connect people across geographical barriers — Hại: erode face-to-face interaction • pose a threat to privacy • foster over-reliance on devices • displace low-skilled jobs",n:"<b>Trong bài mẫu Task 2:</b> “…this erosion of face-to-face interaction may weaken team cohesion over time.”"},
+      {c:5,t:"Collocation — Môi trường",h:"Cụm động từ mạnh thay cho “protect the environment” chung chung.",e:"Lợi: curb carbon emissions • preserve biodiversity • reduce dependence on fossil fuels • raise public awareness of conservation — Hại: accelerate resource depletion • generate vast quantities of waste • contribute to habitat loss • come at the expense of the environment",n:"<b>Paraphrase đi kèm:</b> bad for the environment → take a heavy toll on the environment / leave a substantial carbon footprint."},
+      {c:5,t:"Collocation — Sức khỏe",h:"Dùng cho cả Writing và Speaking Part 3 (chủ đề lối sống).",e:"Lợi: boost the immune system • alleviate symptoms • adopt a balanced lifestyle • reduce the risk of chronic disease — Hại: lead a sedentary lifestyle • place a strain on healthcare services • be detrimental to mental well-being • suffer from stress-related illness",n:"<b>Paraphrase đi kèm:</b> good for health → be beneficial to both physical and mental well-being / contribute to a healthier lifestyle."},
+      {c:5,t:"Collocation — Việc làm",h:"Đi cùng chủ đề làm việc từ xa trong bài mẫu Task 2 của tài liệu.",e:"Lợi: enhance career prospects • strike a work-life balance • acquire transferable skills • climb the career ladder — Hại: face job insecurity • be made redundant • endure long commuting hours • suffer from burnout",n:"<b>Câu mẫu:</b> staff who are trusted to organise their own schedules tend to report higher job satisfaction — hedging <i>tend to</i> + quan hệ rút gọn."},
+      {c:5,t:"Collocation — Giao thông",h:"Cặp cụm alleviate congestion xuất hiện trong cả bài mẫu viết lẫn kho paraphrase.",e:"Lợi: alleviate traffic congestion • provide a viable alternative to driving • cut journey times considerably • improve road safety — Hại: be plagued by congestion at peak hours • rely heavily on private vehicles • pose a risk to pedestrians • strain existing infrastructure",n:"<b>Câu mẫu:</b> the elimination of the daily commute… alleviates congestion and reduces emissions in large cities."},
+      {c:5,t:"Collocation — Du lịch & Đời sống xã hội",h:"Hai chủ đề còn lại trong kho 8 chủ đề của tài liệu.",e:"Du lịch — Lợi: generate income for local communities • promote cultural exchange • escape the pressures of daily life | Hại: commercialise local culture • contribute to overcrowding • harm fragile ecosystems. Xã hội — Lợi: strengthen community ties • promote social inclusion • maintain close-knit relationships | Hại: widen the gap between rich and poor • weaken traditional family bonds • lead an increasingly isolated existence",n:"<b>Lưu ý:</b> broaden one's horizons là cụm hay nhưng đã bị lạm dụng — dùng có chọn lọc, tối đa 1 lần."},
+      {c:5,t:"Paraphrase thay cụm B1 bị lạm dụng",h:"Bảng thay thế trực tiếp cho các cụm của khung cũ — soát bài thấy cụm B1 thì thay ngay.",e:"save time and money → free up time for other priorities / prove more cost-effective in the long run / reduce unnecessary expenditure • very important → play a pivotal role in / be of considerable significance • more and more people → a growing number of people / an increasing proportion of the population",n:"<b>Quy tắc:</b> không dùng lại nguyên văn một cụm quá 2 lần trong cùng một bài. Khi soát bài, gạch chân từ lặp và thay ngay tại chỗ."}
+    ];
+
+    var CLOZE = [
+      {cat:"Viết Task 1 · Thư phàn nàn", s:"I am writing to express my ___ with the laptop I purchased on 3 May, which fell considerably short of what was advertised.", type:"mc", opts:["dissatisfaction","satisfaction","curiosity","sympathy"], a:0, why:"Mở thư phàn nàn mức C1 dùng “express my dissatisfaction with…” — kiên quyết nhưng lịch sự, không dùng “I am very angry”."},
+      {cat:"Viết Task 1 · Thư trang trọng", s:"Should you require any ___, please do not hesitate to contact me.", type:"mc", opts:["clarification","explanation book","favour back","extra fee"], a:0, why:"Đảo ngữ nhẹ “Should you require any clarification…” là câu kết chuẩn của thư trang trọng cung cấp thông tin."},
+      {cat:"Viết Task 2 · Mở bài danh từ hóa", s:"The rapid ___ of online learning has prompted considerable debate in recent years.", type:"mc", opts:["expansion","expand","expanding it","expands"], a:0, why:"Sau mạo từ The + tính từ rapid phải là danh từ: expansion. Đây là thao tác danh từ hóa ở mở bài cách 1."},
+      {cat:"Viết Task 2 · Kết bài có điều kiện", s:"On balance, although the drawbacks are real, I would argue that the benefits prevail, ___ that clear guidelines are in place.", type:"mc", opts:["provided","providing","provide","provides"], a:0, why:"“Provided that…” = miễn là / với điều kiện là — liên từ điều kiện mức C1, rất hợp cho kết bài có điều kiện."},
+      {cat:"Viết Task 2 · Dạng D Causes", s:"___ the problem is the lack of affordable housing, which pushes rents ever higher.", type:"mc", opts:["Compounding","Compound","Compounds","Compounded by"], a:0, why:"Đảo ngữ nhẹ “Compounding the problem is [cause 2]…” — cấu trúc mở câu nguyên nhân thứ hai trong dạng Causes & Solutions."},
+      {cat:"Viết Task 2 · Dạng C Agree/Disagree", s:"However, to claim that technology will replace teachers entirely would be an ___.", type:"mc", opts:["overstatement","overstating","statement true","honest claim"], a:0, why:"“Would be an overstatement” = nói quá / kéo tới cực đoan — câu phản biện trung tâm của thân 2 dạng Agree/Disagree."},
+      {cat:"Nói Part 2 · Chọn phương án", s:"Of the three options — a restaurant, a karaoke bar and a community hall — I would ___ for the community hall.", type:"mc", opts:["opt","choose it","pick up","decide on going"], a:0, why:"“I would opt for [A]” là động từ chọn lựa chuẩn trong khung Part 2, đi cùng hệ tiêu chí chi phí / thời gian / phù hợp."},
+      {cat:"Nói Part 3 · Ý riêng", s:"Beyond the points on the diagram, I would add that digital skills are often ___.", type:"mc", opts:["overlooked","overlooking them","overlook by teachers","overlooked it"], a:0, why:"Bị động “are often overlooked” — ý riêng trong Part 3 luôn nối bằng “Beyond the points on the diagram, I would add that…”."},
+      {cat:"Nói Part 1 · ARE — lý do", s:"The main reason is that it helps me relax. This is largely ___ to the fact that I work under pressure all week.", type:"mc", opts:["down","because","due of","owing down"], a:0, why:"“This is largely down to…” = điều này phần lớn là do… — mẫu câu R (Reason) trong công thức ARE mở rộng."},
+      {cat:"Viết Task 2 · Dạng D kết bài", s:"Unless the underlying causes are ___, traffic congestion is likely to persist.", type:"mc", opts:["tackled","tackling now","tackle them","tackles"], a:0, why:"Sau Unless + bị động: “are tackled” — kết bài dạng D: unless the underlying causes are tackled, [problem] is likely to persist."},
+      {cat:"Viết Task 1 · Thư xin việc", s:"___ completed the training course, she was fully qualified to apply for the position.", type:"in", a:"Having", why:"Mệnh đề phân từ “Having completed…” rút gọn mệnh đề thời gian — cấu trúc mở thư xin việc mức C1."},
+      {cat:"Viết Task 2 · Đảo ngữ điều kiện", s:"Were it not ___ government support, the community project would have collapsed years ago.", type:"in", a:"for", why:"“Were it not for [factor], [consequence]” — đảo ngữ điều kiện ở thân 1 dạng Agree/Disagree, dùng tối đa 1 lần/bài."},
+      {cat:"Viết Task 2 · Mệnh đề danh từ", s:"What matters most is not access itself, but ___ it is used.", type:"in", a:"how", why:"“What matters most is not…, but how it is used” — mệnh đề danh từ rất hợp cho thesis."},
+      {cat:"Viết Task 2 · Điều kiện hỗn hợp", s:"If the city had invested earlier, residents would not be ___ this congestion today.", type:"in", a:"facing", why:"Điều kiện hỗn hợp: If + had + P2 (quá khứ) → would + V-ing (hiện tại tiếp diễn): would not be facing."},
+      {cat:"Viết Task 1 · Yêu cầu lịch sự", s:"I would be ___ if you could confirm whether the course is still available.", type:"in", a:"grateful", why:"“I would be grateful if you could…” thay cho “Please tell me…” — nâng register thư trang trọng."},
+      {cat:"Viết Task 1 · Thư xin lỗi", s:"Please accept my sincere ___ for the delay in replying to your letter.", type:"in", a:"apologies", why:"“Please accept my sincere apologies for…” thay cho “I am sorry for…” ở mức B1."},
+      {cat:"Viết Task 2 · Bị động học thuật", s:"It is widely ___ that regular exercise reduces the risk of chronic disease.", type:"in", a:"acknowledged", why:"“It is widely acknowledged that…” — bị động học thuật, dùng 2–3 câu/bài, tránh lạm dụng “it is said”."},
+      {cat:"Viết Task 2 · Hedging", s:"The evidence ___ rather than proves that excessive screen time harms children's sleep.", type:"in", a:"suggests", why:"“The evidence suggests rather than proves that…” — hedging là dấu hiệu C1: nói giảm chắc chắn thay vì khẳng định tuyệt đối."},
+      {cat:"Collocation · Giáo dục", s:"Online platforms can foster independent learning, provided that learners are given clear ___ at the outset.", type:"in", a:"guidance", why:"Câu mẫu trong tài liệu: cụm collocation luôn đi kèm chủ thể + điều kiện (provided that…) nghe mới thật sự C1."},
+      {cat:"Nói Part 2 · Kết luận", s:"Taking everything into ___, the coach trip best meets the needs of the whole class.", type:"in", a:"account", why:"“Taking everything into account,…” — câu chốt Part 2, nối phương án đã chọn với nhu cầu của đối tượng trong tình huống."}
+    ];
+
+    var QUIZ = [
+      {sc:"<span class='de'>Đề Task 2:</span> “Many people now work from home rather than travelling to an office. Do the advantages of this development outweigh the disadvantages?” — Chọn thesis đúng mức C1.", opts:["I think working from home has more advantages than disadvantages because it saves time and money and is very convenient for everyone.","While working from home undoubtedly presents certain challenges, I would argue that its benefits are, on balance, more substantial, largely because it reshapes both productivity and quality of life.","Working from home is good for workers but bad for companies, so this essay will discuss both sides and give some examples.","In my opinion, the advantages outweigh the disadvantages. Firstly, it is comfortable. Secondly, it is cheap. Finally, it is modern."], a:1, why:"Đáp án đúng có nhượng bộ ngắn (While…), lập trường rõ (benefits are more substantial) và lý do cốt lõi — đúng mẫu thesis linh hoạt. Các đáp án còn lại dùng cụm B1 (save time and money, convenient) hoặc liệt kê máy móc Firstly/Secondly."},
+      {sc:"<span class='de'>Đề Task 2 dạng Discussion:</span> “Some people believe students should choose their own subjects; others say the curriculum should be fixed. Discuss both views and give your own opinion.” — Chọn câu mở bài phù hợp nhất.", opts:["Opinions differ sharply on how much freedom students should have in choosing subjects. While some contend that learners should follow their own interests, others maintain that a fixed curriculum guarantees essential knowledge. This essay will examine both perspectives before explaining why I tend to favour a balance between the two.","Nowadays, education is very important. Students study many subjects at school. Some subjects are interesting but some are boring.","I strongly agree that students should choose their own subjects because it is more fun and they can study what they like.","This essay will discuss both views. On the one hand, choosing subjects is good. On the other hand, a fixed curriculum is also good."], a:0, why:"Mở bài Discussion chuẩn C1: nêu hai phía bằng contend / maintain, báo trước cấu trúc và hé lộ lập trường. Đáp án nêu ý kiến tuyệt đối ngay câu đầu hoặc mở bài chung chung đều dưới chuẩn."},
+      {sc:"<span class='de'>Đề Task 2 dạng Causes &amp; Solutions:</span> “Traffic congestion in big cities is getting worse. What are the causes of this problem and what measures could be taken?” — Chọn câu chuyển sang phần giải pháp đúng nhất.", opts:["On the other hand, there are some solutions to this problem. The government should raise awareness and people should be more careful.","Turning to possible remedies, the most feasible response to the shortage of public transport would be for city authorities to expand the bus network and subsidise fares.","In conclusion, traffic is a big problem in big cities and we must solve it together as soon as possible.","Another solution is that people should not use cars and should go to work by bus or bicycle every day."], a:1, why:"Giải pháp phải khớp 1–1 với nguyên nhân đã nêu (thiếu giao thông công cộng → mở rộng mạng xe buýt). “On the other hand” cho nguyên nhân/giải pháp là sai logic nối ý; “raise awareness” cho mọi đề là dấu hiệu bài 6.0."},
+      {sc:"<span class='de'>Đề Task 1:</span> Bạn viết thư cho hiệu trưởng (không biết tên) xin thông tin về một khóa học. Chọn cặp chào — kết đúng register.", opts:["Dear Sir or Madam, … — Yours sincerely,","Dear Sir or Madam, … — Yours faithfully,","Hi there, … — Best wishes,","Dear Principal, … — Love,"], a:1, why:"Bẫy register kinh điển: mở bằng Dear Sir or Madam (không có tên) thì kết bằng Yours faithfully; chỉ khi mở bằng tên cụ thể mới kết Yours sincerely."},
+      {sc:"<span class='de'>Đề Task 1 — thư phàn nàn:</span> Sản phẩm giao sai và trễ 2 tuần. Chọn câu yêu cầu giải quyết đúng giọng C1 (firm but polite).", opts:["I am very angry and you must send me a new one right now, because your company is really bad.","I would therefore be grateful if you could arrange a replacement at your earliest convenience, as the item was needed for a specific occasion.","Please give me my money back if you can, I think that would be good and fair for me.","You should say sorry to me and never make this mistake again in the future, OK?"], a:1, why:"Thư phàn nàn C1 kiên quyết nhưng không thô lỗ: “I would be grateful if you could… at your earliest convenience” + lý do cụ thể. Ra lệnh “you must…” ngay là sai giọng."},
+      {sc:"<span class='de'>Speaking Part 1:</span> Giám khảo hỏi “How often do you read books?” — Chọn câu trả lời đúng cách xử lý.", opts:["I really like reading books because it is interesting and helps me relax after a long day at work.","It depends, but on weekdays I usually manage only a few pages before bed, whereas at weekends I can spend a whole afternoon with a novel.","Yes, I do. I read books every day and I like many kinds of books such as novels and comics.","Reading books is a good hobby. Many people in my country like reading books in their free time."], a:1, why:"Câu hỏi tần suất phải trả lời bằng tần suất thật + điều kiện (weekdays / weekends), nối bằng whereas. Trả lời bằng “I really like it because…” là bẫy của khung cũ — không khớp loại câu hỏi."},
+      {sc:"<span class='de'>Speaking Part 2:</span> Lớp chọn quà chia tay cho giáo viên: một cuốn sách, một chuyến dã ngoại, một bó hoa. Bạn chọn cuốn sách. Chọn câu loại phương án dã ngoại đúng chuẩn C1.", opts:["A trip is very boring and noisy, and teachers do not like travelling with students at all.","Admittedly, a day trip has the advantage of creating shared memories; nevertheless, it is by far the most expensive option and would be difficult to organise before the end of term.","I don't choose the trip because the book is better and more meaningful for a teacher.","The trip is not good. The flowers are also not good. So the book is the best choice for us."], a:1, why:"Loại phương án mức C1 phải có nhượng bộ (Admittedly… has the advantage of…) rồi phản biện bằng cùng hệ tiêu chí (chi phí, tính khả thi). Chê bằng tính từ cảm tính (boring, noisy) là cách của bản cũ."},
+      {sc:"<span class='de'>Speaking Part 3:</span> Sơ đồ có chủ đề trung tâm “Regular exercise” với 3 nhánh. Chọn câu mở đúng khung PEEL mở rộng.", opts:["The diagram shows exercise. Exercise is good for health. It helps people and brings many benefits for everyone.","The diagram centres on the role of regular exercise, which can be examined from three main angles, together with a point of my own.","Now, let's move on to the topic of exercise, which is a very popular topic nowadays for many people.","There are three ideas in the picture and I will talk about all of them one by one in this part."], a:0, why:"Câu mở Part 3 phải paraphrase chủ đề (không đọc lại đề nguyên văn), báo 3 góc nhìn + ý riêng. “Now, let's move on…” sai vai — giám khảo mới là người chuyển chủ đề; is/helps/brings là khuôn của bản cũ."},
+      {sc:"<span class='de'>Viết Task 2:</span> Câu nào là paraphrase mức C1 của cụm bị lạm dụng “save time and money”?", opts:["save a lot of time and a lot of money for people","free up time for other priorities and prove more cost-effective in the long run","help people not waste time and not spend money","be very good for people's time and money"], a:1, why:"Theo bảng paraphrase của tài liệu: save time and money → free up time for other priorities; prove more cost-effective in the long run; reduce unnecessary expenditure. Các đáp án còn lại chỉ thêm very / a lot vào cụm B1."},
+      {sc:"<span class='de'>Viết Task 2 — nhượng bộ:</span> Bạn viết thân bài ủng hộ học trực tuyến. Chọn câu concession + rebuttal đúng chuẩn.", opts:["Online learning is very good, but it also has some bad points that students should know about.","Admittedly, this flexibility is less pronounced a benefit for learners who lack self-discipline; nevertheless, provided that clear guidance is given at the outset, the overall effect remains strongly positive.","However, some people do not like online learning because they like meeting teachers face to face.","But on the other hand, online learning is not perfect and nothing in the world is perfect."], a:1, why:"Concession C1 phải nêu đúng giới hạn cụ thể (người thiếu tự giác) rồi gỡ lại bằng điều kiện (provided that…). “But it also has some bad points” là nhượng bộ rỗng, không có nội dung lập luận."},
+      {sc:"<span class='de'>Viết Task 2 — kết bài:</span> Mở bài của bạn có thesis: “I would argue that the benefits of remote work are, on balance, more substantial.” Chọn kết bài đúng nguyên tắc.", opts:["In conclusion, I would argue that the benefits of remote work are, on balance, more substantial, largely because it reshapes both productivity and quality of life.","On balance, although remote working can blur the boundaries of the working day and dilute workplace relationships, I believe these disadvantages are outweighed by gains in time, flexibility and environmental impact, provided that employers set clear expectations about availability.","In conclusion, working from home is a good trend and I hope more companies will let people work from home in the future.","To sum up, there are both advantages and disadvantages of working from home in modern life today."], a:1, why:"Kết bài phải viết lại thesis bằng từ mới và gắn điều kiện (provided that…) — chép lại nguyên văn thesis là lỗi “học thuộc lộ” khiến bài kẹt 6.0."},
+      {sc:"<span class='de'>Nói Part 3 — câu hỏi phụ:</span> Giám khảo hỏi “Do you think children should learn to play a musical instrument?” Chọn câu trả lời đúng cách xử lý Yes/No.", opts:["Yes, because music is good for children and makes them happy and smart.","Yes, provided that the child shows a genuine interest; otherwise, compulsory lessons tend to breed resentment rather than a lasting appreciation of music.","I would say that music is very important in life and every school should teach music to students.","Not necessarily, because some children like sports more than music lessons at school."], a:1, why:"Câu hỏi phụ Yes/No mức C1: trả lời có điều kiện (Yes, provided that…) + hệ quả hai mặt (tend to breed resentment rather than…). “Yes, because…” cụt lủn là cách trả lời bị trừ điểm trôi chảy và phát triển ý."}
+    ];
+
+    var SPEAK = [
+      {p:1,title:"Chủ đề: Free time & Hobbies",qs:["Do you have a hobby that you particularly enjoy?","How often do you spend time on it?","Did you have different hobbies when you were a child?"],tip:"Áp dụng ARE cho từng câu: trả lời thẳng (paraphrase từ khóa) → lý do (This is largely down to…) → ví dụ có thời gian/địa điểm → mở rộng (so sánh quá khứ – hiện tại). Câu tần suất trả lời bằng tần suất thật + điều kiện; câu quá khứ dùng used to."},
+      {p:1,title:"Chủ đề: Work & Study",qs:["What do you do — do you work or study?","Do you prefer working or studying in the morning or in the evening?","Do you think your job or course will change in the future?"],tip:"Câu Yes/No và câu quan điểm: thêm hedging — To a certain extent, yes. While…, I still think… Mỗi câu 4–5 câu, khoảng 30–40 giây; đừng trả lời cụt rồi chờ câu hỏi sau."},
+      {p:1,title:"Chủ đề: Technology in Daily Life",qs:["How often do you use your smartphone during the day?","Did people rely on technology as much when you were younger?","Do you think technology makes people's lives better?"],tip:"Câu quá khứ dùng used to / would và đối chiếu “which is quite different from now, when…”. Câu quan điểm chốt bằng điều kiện: Yes, provided that it is used in moderation."},
+      {p:2,title:"Tình huống: Chọn địa điểm liên hoan cuối khóa",qs:["A class is organising an end-of-course party. Three options: a restaurant, a karaoke bar, a community hall. Talk about the options and decide which one is the most suitable."],tip:"Khung Part 2: nêu việc cần chọn → chọn 1 phương án bằng 2 tiêu chí (chi phí / phù hợp) → nhượng bộ + loại B bằng cùng tiêu chí → loại C → chốt: Taking everything into account, … best meets the needs of the class. Chuẩn bị 1 phút: ghi 3 tiêu chí ra giấy trước."},
+      {p:2,title:"Tình huống: Chọn quà chia tay giáo viên",qs:["Students are choosing a farewell gift for a teacher who is retiring. Three options: a book, a day trip, a bouquet of flowers. Talk about the options and decide which one is the most suitable."],tip:"Đừng chê phương án bị loại bằng tính từ cảm tính (boring, noisy). Dùng: Admittedly, [B] has the advantage of…; nevertheless, [vì sao thua theo cùng tiêu chí]. As for [C], it is the least suitable because…"},
+      {p:2,title:"Tình huống: Chọn phương tiện cho chuyến đi thực tế",qs:["A school is planning a field trip to a national park. Three options: a coach, a train, bicycles. Talk about the options and decide which one is the most suitable."],tip:"Hệ tiêu chí gợi ý: chi phí, thời gian di chuyển, mức an toàn/phù hợp với cả lớp. Cả 3 phương án phải được so trên cùng hệ tiêu chí này — đó là điểm C1 của Part 2."},
+      {p:3,title:"Sơ đồ: Technology in Education",qs:["Trung tâm: Technology in education — Nhánh 1: convenient — Nhánh 2: interactive — Nhánh 3: cost-effective — Ô riêng: your own ideas."],tip:"Mỗi nhánh theo PEEL 5–6 câu: nêu điểm (danh từ hóa) → giải thích → cơ chế → ví dụ → câu giới hạn (That said,…). Ý riêng nối bằng Beyond the points on the diagram, I would add that… Kết: …not for a single reason, but because these factors reinforce one another."},
+      {p:3,title:"Sơ đồ: Benefits of Regular Exercise",qs:["Trung tâm: Regular exercise — Nhánh 1: physical health — Nhánh 2: mental well-being — Nhánh 3: social life — Ô riêng: your own ideas."],tip:"Dùng collocation chủ đề sức khỏe: boost the immune system, reduce the risk of chronic disease, alleviate stress. Mỗi nhánh vẫn cần 1 câu giới hạn — ví dụ nhánh social life: That said, this benefit depends on exercising in a group setting."},
+      {p:3,title:"Sơ đồ: Urban Green Spaces",qs:["Trung tâm: Green spaces in cities — Nhánh 1: environment — Nhánh 2: recreation — Nhánh 3: community — Ô riêng: your own ideas."],tip:"Collocation môi trường: curb carbon emissions, preserve biodiversity, raise public awareness of conservation. Nói thành cụm ý, ngắt nghỉ ở cuối mỗi nhánh; bí ý thì đổi góc nhìn: From the perspective of families / city authorities…"}
+    ];
+    </script>
+    <script>
+    /* ================= TRẠNG THÁI TRONG PHIÊN ================= */
+    var state = {
+      focus: false,
+      cardState: {},          // idx -> 'known' | 'unknown'
+      clozeState: {},         // idx -> {done, correctFirst}
+      quizState: {},          // idx -> {done, correctFirst}
+      speakDone: {}           // idx -> true
+    };
+    function $(id){ return document.getElementById(id); }
+
+    /* ================= ĐIỀU HƯỚNG TAB ================= */
+    var tabs = document.querySelectorAll(".tab");
+    function gotoView(name){
+      tabs.forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-view")===name ? "true":"false"); });
+      document.querySelectorAll("section.view").forEach(function(s){ s.classList.remove("active"); });
+      $("view-"+name).classList.add("active");
+      window.scrollTo({top:0});
+    }
+    tabs.forEach(function(t){ t.addEventListener("click", function(){ gotoView(t.getAttribute("data-view")); }); });
+    document.querySelectorAll("[data-goto]").forEach(function(b){
+      b.addEventListener("click", function(){ gotoView(b.getAttribute("data-goto")); });
+    });
+
+    /* ================= TỔNG QUAN ================= */
+    function pct(done,total){ return total? Math.round(done/total*100):0; }
+    function refreshDash(){
+      var known=0, i;
+      for(i=0;i<CARDS.length;i++) if(state.cardState[i]==="known") known++;
+      $("st-cards").textContent = known + "/" + CARDS.length;
+      $("bar-cards").style.width = pct(known,CARDS.length) + "%";
+
+      var cDone=0,cOk=0,qDone=0,qOk=0;
+      for(i=0;i<CLOZE.length;i++) if(state.clozeState[i]&&state.clozeState[i].done){ cDone++; if(state.clozeState[i].correctFirst) cOk++; }
+      for(i=0;i<QUIZ.length;i++) if(state.quizState[i]&&state.quizState[i].done){ qDone++; if(state.quizState[i].correctFirst) qOk++; }
+      $("st-cloze").textContent = cDone? (cOk + "/" + cDone + " câu") : "–";
+      $("bar-cloze").style.width = (cDone? pct(cOk,cDone):0) + "%";
+      $("st-quiz").textContent = qDone? (qOk + "/" + qDone + " câu") : "–";
+      $("bar-quiz").style.width = (qDone? pct(qOk,qDone):0) + "%";
+
+      var sDone=0; for(i=0;i<SPEAK.length;i++) if(state.speakDone[i]) sDone++;
+      $("st-speak").textContent = sDone + "/" + SPEAK.length;
+      $("bar-speak").style.width = pct(sDone,SPEAK.length) + "%";
+
+      // Phần yếu nhất: tỉ lệ đã thuộc theo nhóm thẻ + tỉ lệ đúng cloze/quiz
+      var notes = [];
+      var catStats = CATS.map(function(cat,ci){
+        var tot=0,kn=0;
+        CARDS.forEach(function(cd,idx){ if(cd.c===ci){ tot++; if(state.cardState[idx]==="known") kn++; } });
+        return {cat:cat, tot:tot, kn:kn, ratio: tot? kn/tot : 1, touched: kn>0 || CARDS.some(function(cd,idx){return cd.c===ci && state.cardState[idx];})};
+      });
+      var touchedCats = catStats.filter(function(x){return x.touched;});
+      if(touchedCats.length){
+        touchedCats.sort(function(a,b){return a.ratio-b.ratio;});
+        var w = touchedCats[0];
+        if(w.ratio < 1) notes.push("nhóm thẻ <b>" + w.cat + "</b> mới thuộc " + w.kn + "/" + w.tot + " thẻ");
+      }
+      if(cDone && cOk/cDone < 0.8) notes.push("Điền chỗ trống mới đúng " + cOk + "/" + cDone + " ở lần chấm đầu — các cụm C1 chưa ngấm, nên ôn lại thẻ Collocation và câu khung tương ứng");
+      if(qDone && qOk/qDone < 0.8) notes.push("Trắc nghiệm mới đúng " + qOk + "/" + qDone + " — bạn còn nhầm câu mức B1 với câu mức C1, hãy đọc kỹ phần giải thích sau mỗi câu sai");
+      if(!notes.length){
+        if(known===CARDS.length && cDone===CLOZE.length && qDone===QUIZ.length)
+          $("weak-text").innerHTML = "Xuất sắc — bạn đã thuộc toàn bộ thẻ và hoàn thành cả hai bài kiểm tra trong phiên này. Bước tiếp theo không còn là học thuộc: hãy điền khung vào đề mới có bấm giờ (Viết 20 + 40 phút, Nói đủ 3 Part) và tự chấm theo 4 tiêu chí.";
+        else if(known>0 || cDone>0 || qDone>0)
+          $("weak-text").innerHTML = "Tiến độ tốt, chưa có phần nào tụt hẳn. Cứ tiếp tục theo lộ trình buổi học bên dưới và bật Ôn tập trung ở cuối buổi để xử lý phần chưa thuộc.";
+      } else {
+        $("weak-text").innerHTML = "Phần cần ưu tiên ôn: " + notes.join("; ") + ". Bật <b>Ôn tập trung</b> bên dưới để chỉ ôn đúng những phần này.";
+      }
+
+      var focusItems = focusPool();
+      $("focus-count").textContent = state.focus
+        ? ("Đang bật — còn " + focusItems.cards + " thẻ chưa thuộc, " + focusItems.wrong + " câu đã làm sai để ôn.")
+        : ("Hiện có " + focusItems.cards + " thẻ chưa thuộc và " + focusItems.wrong + " câu đã làm sai.");
+    }
+    function focusPool(){
+      var cards=0, wrong=0, i;
+      for(i=0;i<CARDS.length;i++) if(state.cardState[i]!=="known") cards++;
+      for(i=0;i<CLOZE.length;i++) if(state.clozeState[i]&&state.clozeState[i].done&&!state.clozeState[i].correctFirst) wrong++;
+      for(i=0;i<QUIZ.length;i++) if(state.quizState[i]&&state.quizState[i].done&&!state.quizState[i].correctFirst) wrong++;
+      return {cards:cards, wrong:wrong};
+    }
+    $("focus-toggle").addEventListener("click", function(){
+      state.focus = !state.focus;
+      this.textContent = "Ôn tập trung: " + (state.focus? "Đang bật":"Đang tắt");
+      this.setAttribute("aria-pressed", state.focus? "true":"false");
+      this.classList.toggle("on", state.focus);
+      buildDeck(); buildClozeQueue(); buildQuizQueue();
+      refreshDash();
+    });
+
+    /* ================= FLASHCARD ================= */
+    var fcFilter = -1; // -1 = tất cả
+    var deck = [], deckPos = 0, flipped = false;
+    var chipsEl = $("fc-chips");
+    var chipDefs = [{v:-1,l:"Tất cả"}].concat(CATS.map(function(c,i){return {v:i,l:c};}));
+    chipDefs.forEach(function(d){
+      var b=document.createElement("button");
+      b.className="chip"; b.textContent=d.l; b.setAttribute("aria-pressed", d.v===-1? "true":"false");
+      b.addEventListener("click", function(){
+        fcFilter=d.v;
+        chipsEl.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false");});
+        b.setAttribute("aria-pressed","true");
+        buildDeck();
+      });
+      chipsEl.appendChild(b);
+    });
+    function buildDeck(){
+      deck = [];
+      CARDS.forEach(function(cd,idx){
+        if(fcFilter!==-1 && cd.c!==fcFilter) return;
+        if(state.focus && state.cardState[idx]==="known") return;
+        deck.push(idx);
+      });
+      deckPos = 0; flipped=false;
+      renderCard();
+    }
+    function renderCard(){
+      var fc=$("fc");
+      fc.classList.toggle("flipped", flipped);
+      if(!deck.length){
+        $("fc-counter").textContent = state.focus? "Không còn thẻ chưa thuộc trong nhóm này" : "Không có thẻ trong nhóm này";
+        $("fc-title").textContent = state.focus? "Bạn đã thuộc hết nhóm này 🎉" : "—";
+        $("fc-hint").textContent = state.focus? "Tắt Ôn tập trung hoặc chọn nhóm khác để xem lại toàn bộ thẻ." : "";
+        $("fc-cat-f").textContent=""; $("fc-cat-b").textContent="";
+        $("fc-en").textContent=""; $("fc-note").innerHTML=""; $("fc-status-slot").innerHTML="";
+        return;
+      }
+      var idx=deck[deckPos], cd=CARDS[idx];
+      $("fc-counter").textContent = "Thẻ " + (deckPos+1) + " / " + deck.length + (state.focus? " · Ôn tập trung":"");
+      $("fc-cat-f").textContent = CATS[cd.c]; $("fc-cat-b").textContent = CATS[cd.c];
+      $("fc-title").textContent = cd.t; $("fc-hint").textContent = cd.h;
+      $("fc-en").textContent = cd.e; $("fc-note").innerHTML = cd.n;
+      var st = state.cardState[idx];
+      $("fc-status-slot").innerHTML = st==="known" ? "<span class='fc-status known'>Đã thuộc</span>"
+        : st==="unknown" ? "<span class='fc-status unknown'>Chưa thuộc</span>" : "";
+    }
+    $("fc").addEventListener("click", function(){ flipped=!flipped; renderCardFlipOnly(); });
+    $("fc").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); flipped=!flipped; renderCardFlipOnly(); } });
+    function renderCardFlipOnly(){ $("fc").classList.toggle("flipped", flipped); }
+    function stepCard(d){
+      if(!deck.length) return;
+      deckPos = (deckPos + d + deck.length) % deck.length;
+      flipped=false; renderCard();
+    }
+    $("fc-next").addEventListener("click", function(){ stepCard(1); });
+    $("fc-prev").addEventListener("click", function(){ stepCard(-1); });
+    $("fc-shuffle").addEventListener("click", function(){
+      for(var i=deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=deck[i]; deck[i]=deck[j]; deck[j]=t; }
+      deckPos=0; flipped=false; renderCard();
+    });
+    function markCard(v){
+      if(!deck.length) return;
+      var idx=deck[deckPos];
+      state.cardState[idx]=v;
+      refreshDash();
+      if(state.focus && v==="known"){ buildDeck(); return; }
+      stepCard(1);
+    }
+    $("fc-known").addEventListener("click", function(){ markCard("known"); });
+    $("fc-unknown").addEventListener("click", function(){ markCard("unknown"); });
+
+    /* ================= CLOZE ================= */
+    var clozeQueue=[], clozePos=0, clozePicked=-1, clozeChecked=false;
+    function buildClozeQueue(){
+      clozeQueue=[];
+      CLOZE.forEach(function(q,idx){
+        if(state.focus){
+          var st=state.clozeState[idx];
+          if(st && st.done && !st.correctFirst) clozeQueue.push(idx);
+        } else clozeQueue.push(idx);
+      });
+      clozePos=0; renderCloze();
+    }
+    function renderCloze(){
+      clozePicked=-1; clozeChecked=false;
+      $("cloze-feedback").className="feedback"; $("cloze-feedback").innerHTML="";
+      $("cloze-next").style.display="none"; $("cloze-check").style.display="";
+      if(!clozeQueue.length){
+        $("cloze-count").textContent = state.focus? "Ôn tập trung" : "";
+        $("cloze-cat").textContent = state.focus? "Chưa có câu điền nào làm sai — hãy làm bài ở chế độ thường trước, câu sai sẽ tự gom vào đây." : "Đã hết câu.";
+        $("cloze-sentence").innerHTML=""; $("cloze-opts").innerHTML="";
+        $("cloze-typein-wrap").style.display="none"; $("cloze-check").style.display="none";
+        return;
+      }
+      var idx=clozeQueue[clozePos], q=CLOZE[idx];
+      $("cloze-count").textContent = "Câu " + (clozePos+1) + " / " + clozeQueue.length + (state.focus? " · Ôn tập trung":"");
+      $("cloze-cat").textContent = q.cat;
+      var parts = q.s.split("___");
+      $("cloze-sentence").innerHTML = "";
+      $("cloze-sentence").appendChild(document.createTextNode(parts[0]));
+      var bl=document.createElement("span"); bl.className="blank"; bl.textContent="…"; $("cloze-sentence").appendChild(bl);
+      $("cloze-sentence").appendChild(document.createTextNode(parts[1]||""));
+      var optsEl=$("cloze-opts"); optsEl.innerHTML="";
+      if(q.type==="mc"){
+        $("cloze-typein-wrap").style.display="none";
+        q.opts.forEach(function(o,oi){
+          var b=document.createElement("button");
+          b.className="opt serif"; b.textContent=o;
+          b.addEventListener("click", function(){
+            if(clozeChecked) return;
+            clozePicked=oi;
+            optsEl.querySelectorAll(".opt").forEach(function(x){x.style.borderColor="";});
+            b.style.borderColor="var(--accent)";
+          });
+          optsEl.appendChild(b);
+        });
+      } else {
+        $("cloze-typein-wrap").style.display="";
+        $("cloze-input").value="";
+      }
+      var prev=state.clozeState[idx];
+      if(prev && prev.done){
+        $("cloze-count").textContent += prev.correctFirst? " · Đã đúng ở lần đầu" : " · Đã từng làm sai";
+      }
+    }
+    $("cloze-check").addEventListener("click", function(){
+      if(!clozeQueue.length || clozeChecked) return;
+      var idx=clozeQueue[clozePos], q=CLOZE[idx], ok=false, given="";
+      if(q.type==="mc"){
+        if(clozePicked<0){ showClozeFb(false,"Hãy chọn một đáp án trước đã.", q); return; }
+        ok = clozePicked===q.a; given = q.opts[clozePicked];
+      } else {
+        given = $("cloze-input").value.trim();
+        if(!given){ showClozeFb(false,"Hãy gõ đáp án của bạn trước đã.", q); return; }
+        ok = given.toLowerCase() === String(q.a).toLowerCase();
+      }
+      clozeChecked=true;
+      var prev=state.clozeState[idx];
+      if(!prev || !prev.done) state.clozeState[idx]={done:true, correctFirst:ok};
+      else if(ok && !prev.correctFirst && state.focus){ /* giữ nguyên điểm lần đầu */ }
+      if(q.type==="mc"){
+        $("cloze-opts").querySelectorAll(".opt").forEach(function(b,bi){
+          b.disabled=true;
+          if(bi===q.a) b.classList.add("correct");
+          else if(bi===clozePicked && !ok) b.classList.add("wrong");
+        });
+      }
+      showClozeFb(ok, null, q);
+      $("cloze-check").style.display="none";
+      $("cloze-next").style.display="";
+      $("cloze-next").textContent = clozePos < clozeQueue.length-1 ? "Câu tiếp theo →" : "Xem lại từ câu 1 ↺";
+      refreshDash();
+    });
+    function showClozeFb(ok, msg, q){
+      var fb=$("cloze-feedback");
+      fb.className = "feedback show " + (ok? "ok":"bad");
+      if(msg){ fb.innerHTML = msg; return; }
+      fb.innerHTML = (ok? "<b>Đúng rồi!</b> " : "<b>Chưa đúng.</b> Đáp án đúng: <span class='ans'>" + q.a + "</span><br>") + q.why;
+    }
+    $("cloze-next").addEventListener("click", function(){
+      if(clozePos < clozeQueue.length-1){ clozePos++; renderCloze(); }
+      else if(state.focus){ buildClozeQueue(); }
+      else { clozePos=0; renderCloze(); }
+    });
+    $("cloze-restart").addEventListener("click", function(){
+      state.clozeState={}; buildClozeQueue(); refreshDash();
+    });
+    $("cloze-input").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("cloze-check").click(); } });
+
+    /* ================= QUIZ ================= */
+    var quizQueue=[], quizPos=0, quizAnswered=false;
+    function buildQuizQueue(){
+      quizQueue=[];
+      QUIZ.forEach(function(q,idx){
+        if(state.focus){
+          var st=state.quizState[idx];
+          if(st && st.done && !st.correctFirst) quizQueue.push(idx);
+        } else quizQueue.push(idx);
+      });
+      quizPos=0; renderQuiz();
+    }
+    function renderQuiz(){
+      quizAnswered=false;
+      $("quiz-feedback").className="feedback"; $("quiz-feedback").innerHTML="";
+      $("quiz-next").style.display="none";
+      if(!quizQueue.length){
+        $("quiz-count").textContent = state.focus? "Ôn tập trung":"";
+        $("quiz-scenario").innerHTML = state.focus? "Chưa có câu trắc nghiệm nào làm sai — hãy làm bài ở chế độ thường trước, câu sai sẽ tự gom vào đây." : "Đã hết câu.";
+        $("quiz-opts").innerHTML="";
+        return;
+      }
+      var idx=quizQueue[quizPos], q=QUIZ[idx];
+      $("quiz-count").textContent = "Câu " + (quizPos+1) + " / " + quizQueue.length + (state.focus? " · Ôn tập trung":"");
+      $("quiz-scenario").innerHTML = q.sc;
+      var optsEl=$("quiz-opts"); optsEl.innerHTML="";
+      q.opts.forEach(function(o,oi){
+        var b=document.createElement("button");
+        b.className="opt serif"; b.textContent=o;
+        b.addEventListener("click", function(){
+          if(quizAnswered) return;
+          quizAnswered=true;
+          var ok = oi===q.a;
+          var prev=state.quizState[idx];
+          if(!prev || !prev.done) state.quizState[idx]={done:true, correctFirst:ok};
+          optsEl.querySelectorAll(".opt").forEach(function(x,xi){
+            x.disabled=true;
+            if(xi===q.a) x.classList.add("correct");
+            else if(xi===oi && !ok) x.classList.add("wrong");
+          });
+          var fb=$("quiz-feedback");
+          fb.className="feedback show " + (ok? "ok":"bad");
+          fb.innerHTML = (ok? "<b>Đúng — đây là đáp án mức C1.</b> " : "<b>Chưa đúng.</b> ") + q.why;
+          $("quiz-next").style.display="";
+          $("quiz-next").textContent = quizPos < quizQueue.length-1 ? "Câu tiếp theo →" : "Xem lại từ câu 1 ↺";
+          refreshDash();
+        });
+        optsEl.appendChild(b);
+      });
+    }
+    $("quiz-next").addEventListener("click", function(){
+      if(quizPos < quizQueue.length-1){ quizPos++; renderQuiz(); }
+      else if(state.focus){ buildQuizQueue(); }
+      else { quizPos=0; renderQuiz(); }
+    });
+    $("quiz-restart").addEventListener("click", function(){
+      state.quizState={}; buildQuizQueue(); refreshDash();
+    });
+
+    /* ================= LUYỆN NÓI BẤM GIỜ ================= */
+    var speakPart=1, speakPos=0, speakIdxList=[];
+    var timer = { total:180, left:180, phase:"speak", running:false, int:null, promptIdx:0 };
+    function speakListFor(part){
+      var list=[]; SPEAK.forEach(function(s,i){ if(s.p===part) list.push(i); }); return list;
+    }
+    function phasesFor(part){
+      if(part===2) return [{key:"prep",label:"Chuẩn bị — ghi tiêu chí ra giấy",secs:60},{key:"speak",label:"Nói — chọn, bảo vệ, loại phương án",secs:180}];
+      if(part===1) return [{key:"speak",label:"Trả lời từng câu theo ARE",secs:180}];
+      return [{key:"speak",label:"Nói theo PEEL cho từng nhánh",secs:300}];
+    }
+    function fmt(s){ var m=Math.floor(s/60), r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+    function loadSpeak(){
+      stopTimer();
+      speakIdxList = speakListFor(speakPart);
+      if(speakPos>=speakIdxList.length) speakPos=0;
+      var gi = speakIdxList[speakPos], s=SPEAK[gi];
+      timer.promptIdx = gi;
+      $("speak-count").textContent = "Part " + speakPart + " · Đề " + (speakPos+1) + " / " + speakIdxList.length;
+      $("speak-title").textContent = s.title;
+      var body=$("speak-body"); body.innerHTML="";
+      var ul=document.createElement("ul"); ul.className="prompt-q"; ul.style.paddingLeft="20px"; ul.style.margin="0 0 4px";
+      s.qs.forEach(function(q){ var li=document.createElement("li"); li.textContent=q; ul.appendChild(li); });
+      body.appendChild(ul);
+      $("speak-done-tag").style.display = state.speakDone[gi]? "":"none";
+      $("speak-tip").textContent = s.tip;
+      resetTimer();
+    }
+    function resetTimer(){
+      stopTimer();
+      var ph = phasesFor(speakPart)[0];
+      timer.phase = ph.key; timer.total = ph.secs; timer.left = ph.secs;
+      drawTimer(ph.label);
+    }
+    function drawTimer(label){
+      $("timer-big").textContent = fmt(timer.left);
+      $("timer-big").classList.toggle("done", timer.left===0);
+      if(label) $("timer-phase").textContent = label;
+      $("timer-start").disabled = timer.running;
+      $("timer-pause").disabled = !timer.running;
+    }
+    function stopTimer(){
+      timer.running=false;
+      if(timer.int){ clearInterval(timer.int); timer.int=null; }
+    }
+    $("timer-start").addEventListener("click", function(){
+      if(timer.running) return;
+      if(timer.left===0) resetTimer();
+      timer.running=true; drawTimer();
+      timer.int=setInterval(function(){
+        timer.left--;
+        if(timer.left<=0){
+          timer.left=0;
+          var phs=phasesFor(speakPart);
+          var curIdx = phs.findIndex(function(p){return p.key===timer.phase;});
+          if(speakPart===2 && curIdx===0){
+            // chuyển sang giai đoạn nói
+            timer.phase="speak"; timer.total=phs[1].secs; timer.left=phs[1].secs;
+            drawTimer(phs[1].label);
+            return;
+          }
+          stopTimer();
+          state.speakDone[timer.promptIdx]=true;
+          $("speak-done-tag").style.display="";
+          drawTimer("Hết giờ — đề này đã được tính là luyện xong");
+          refreshDash();
+          return;
+        }
+        drawTimer();
+      },1000);
+    });
+    $("timer-pause").addEventListener("click", function(){ stopTimer(); drawTimer(); });
+    $("timer-reset").addEventListener("click", function(){ resetTimer(); });
+    document.querySelectorAll("#speak-parts button").forEach(function(b){
+      b.addEventListener("click", function(){
+        document.querySelectorAll("#speak-parts button").forEach(function(x){x.setAttribute("aria-pressed","false");});
+        b.setAttribute("aria-pressed","true");
+        speakPart=parseInt(b.getAttribute("data-part"),10); speakPos=0;
+        loadSpeak();
+      });
+    });
+    $("speak-next").addEventListener("click", function(){ speakPos=(speakPos+1)%speakIdxList.length; loadSpeak(); });
+    $("speak-prev").addEventListener("click", function(){ speakPos=(speakPos-1+speakIdxList.length)%speakIdxList.length; loadSpeak(); });
+
+    /* ================= KHỞI TẠO ================= */
+    buildDeck(); buildClozeQueue(); buildQuizQueue(); loadSpeak(); refreshDash();
+    </script>
+  </body>
+</html>
